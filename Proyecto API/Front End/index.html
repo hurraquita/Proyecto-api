@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulario de Contacto</title>
+    <style>
+        /* Estilos basicos para que se vea limpio y centrado */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f2f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 30px 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        #mensaje-exito {
+            display: none;
+            background: #d4edda;
+            color: #155724;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        #mensaje-error {
+            display: none;
+            background: #f8d7da;
+            color: #721c24;
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        .spinner {
+            display: none;
+            text-align: center;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Formulario de Contacto</h1>
+
+        <form id="formulario">
+            <div class="form-group">
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" name="nombre" placeholder="Tu nombre" required>
+            </div>
+
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="tu@email.com" required>
+            </div>
+
+            <div class="form-group">
+                <label for="asunto">Asunto</label>
+                <input type="text" id="asunto" name="asunto" placeholder="Asunto del mensaje">
+            </div>
+
+            <div class="form-group">
+                <label for="mensaje">Mensaje</label>
+                <textarea id="mensaje" name="mensaje" placeholder="Escribe tu mensaje aqui..."></textarea>
+            </div>
+
+            <button type="submit">Enviar</button>
+        </form>
+
+        <div id="mensaje-exito">Formulario enviado con exito</div>
+        <div id="mensaje-error">Error al enviar el formulario</div>
+    </div>
+
+    <script>
+        // Esperamos a que el DOM este listo
+        document.getElementById("formulario").addEventListener("submit", async function (e) {
+            // Prevenimos que el formulario recargue la pagina
+            e.preventDefault();
+
+            // Ocultamos mensajes anteriores
+            document.getElementById("mensaje-exito").style.display = "none";
+            document.getElementById("mensaje-error").style.display = "none";
+
+            // Obtenemos los valores del formulario
+            const datos = {
+                nombre: document.getElementById("nombre").value,
+                email: document.getElementById("email").value,
+                asunto: document.getElementById("asunto").value,
+                mensaje: document.getElementById("mensaje").value
+            };
+
+            try {
+                // Enviamos los datos con fetch a la API de Flask
+                const respuesta = await fetch("http://localhost:5001/formularios", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(datos)
+                });
+
+                // Verificamos si la respuesta fue exitosa (codigo 201)
+                if (respuesta.status === 201) {
+                    document.getElementById("mensaje-exito").style.display = "block";
+                    // Limpiamos el formulario
+                    document.getElementById("formulario").reset();
+                } else {
+                    // Si hubo error del servidor, mostramos mensaje
+                    document.getElementById("mensaje-error").style.display = "block";
+                }
+            } catch (error) {
+                // Si no se pudo conectar al servidor
+                document.getElementById("mensaje-error").style.display = "block";
+            }
+        });
+    </script>
+
+</body>
+</html>
